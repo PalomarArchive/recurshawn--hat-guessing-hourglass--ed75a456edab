@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The proper hat guessing number of the hourglass is 6"
+  description: >-
+    A Lean 4 proof that the proper hat guessing number of the hourglass (the bowtie, two
+    triangles sharing a vertex) is 6. Adriaensen et al. (arXiv:2603.04909, Table 1) give only
+    5 <= HG_P <= 7. The lower bound is an explicit 6-colour winning strategy, checked by the
+    kernel on every proper colouring. The upper bound formalises R. Yonezu's pair-cover argument
+    that the players lose with 7 colours, for arbitrary strategies.
+  authors:
+    - "Shawn Pereira"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shawn Pereira"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C15", "91A43"]
+
+sources:
+  - title: "Proper Hat Guessing on Friendship Graphs: The Hourglass Value and the Three-Petal Threshold"
+    authors:
+      - "Ryutaro Yonezu"
+    id: "doi:10.5281/zenodo.23582118"
+    type: "preprint"
+    location: "https://doi.org/10.5281/zenodo.23582118"
+    relationship: "formalizes"
+    note: >-
+      Unrefereed preprint that claims the value 6. The upper-bound argument (players lose with
+      7 colours) is Yonezu's and is formalised here. The lower-bound strategy was found
+      independently with a SAT solver and differs from the preprint's.
+    license: "All rights reserved"
+    author_endorsement: "not-contacted"
+  - title: "Hat guessing with proper colorings"
+    authors:
+      - "Sam Adriaensen"
+      - "Peter Bentley"
+      - "Anurag Bishnoi"
+      - "Wouter Cames van Batenburg"
+      - "Michael Kreiger"
+      - "Lars van der Kuil"
+      - "Saptarshi Mandal"
+      - "Anurag Ramachandran"
+      - "James Tuite"
+    id: "arXiv:2603.04909"
+    type: "paper"
+    location: "https://arxiv.org/abs/2603.04909"
+    relationship: "background"
+    note: "Defines the proper hat guessing number and gives 5 <= HG_P <= 7 for the hourglass in Table 1."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Arxiv/2603.04909/ProperHatGuessing.lean"
+    relationship: "other"
+    note: "The definitions Strategy, Strategy.IsWinning and properHatGuessingNumber are copied verbatim from this file."
+
+status:
+  scope: >-
+    Fully formalised: properHatGuessingNumber hourglass = 6, with properHatGuessingNumber the sSup
+    of the numbers of colours with a winning strategy, as in formal-conjectures. Both bounds are
+    proved for arbitrary strategies. The 6-colour strategy is given as lookup tables and checked
+    by `decide +kernel`; there is no native_decide.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "autonomous"
+      models: ["Claude Opus"]
+      framework: "Claude Code"
+      tool_setup: >-
+        An AI agent wrote the Lean proof and the SAT-based strategy search
+        (computation/find_and_check_strategy.py) with little human steering. The human checked
+        the final result.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    The strategy was found by a SAT solver, restricted to strategies that commute with the colour
+    rotations x -> x + t (mod 6). The Lean file checks it on all proper colourings by kernel
+    evaluation, so the symmetry restriction is not part of the trusted argument.
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The statement was checked against Table 1 of arXiv:2603.04909 and the formal-conjectures
+    definitions. The lemma hourglass_adj_iff lists the six edges of the graph so it can be checked
+    by eye. The 6-colour strategy was also checked independently in Python
+    (computation/check_hourglass_strategy.py). No external mathematical review.
+
+alignment:
+  namespace: "HatGuessingHourglass"
+  statements:
+    - source: "arXiv:2603.04909, Table 1, hourglass entry (5 <= HG_P <= 7)"
+      lean: "HatGuessingHourglass.properHatGuessingNumber_hourglass"
+      module: "Challenge"
+      status: "proved"
+      note: "Settles the entry: the value is 6."
+
+acknowledgements: >-
+  Mathlib. The upper-bound argument is due to R. Yonezu. Definitions from Google DeepMind's
+  formal-conjectures repository.
